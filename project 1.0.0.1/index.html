@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>S.T.A.L.K.E.R. — Полная версия</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== ГЛАВНОЕ МЕНЮ ========== -->
+<div id="mainMenuOverlay" class="menu-overlay">
+    <div class="menu-window">
+        <h1>S.T.A.L.K.E.R.</h1>
+        <div class="menu-buttons">
+            <button onclick="showNewGameMenu()">🆕 Новая игра</button>
+            <button onclick="showLoadGameMenu()">📂 Продолжить</button>
+            <button onclick="showSettingsMenu()">⚙️ Настройки</button>
+            <button onclick="hideMainMenu()">❌ Закрыть</button>
+            <button onclick="exitGame()">🚪 Выход</button>
+        </div>
+    </div>
+</div>
+
+<!-- Окно создания персонажа -->
+<div id="newGameMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-window">
+        <h2>Создание персонажа</h2>
+        <div class="character-creation">
+            <label>Имя:</label>
+            <input type="text" id="newCharName" placeholder="Введите имя" value="Сталкер">
+            
+            <label>Группировка:</label>
+            <select id="newCharFaction"></select>
+            
+            <label>Аватар:</label>
+            <input type="file" id="newCharAvatar" accept="image/*">
+            
+            <div style="margin-top: 20px;">
+                <button onclick="createNewCharacter()">✅ Создать</button>
+                <button onclick="backToMainMenu()">↩️ Назад</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Окно загрузки сохранения -->
+<div id="loadGameMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-window">
+        <h2>Выберите сохранение</h2>
+        <div id="saveSlotsList" class="save-slots"></div>
+        <div style="margin-top: 20px;">
+            <button onclick="backToMainMenu()">↩️ Назад</button>
+        </div>
+    </div>
+</div>
+
+<!-- Окно настроек (заглушка) -->
+<div id="settingsMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-window">
+        <h2>Настройки</h2>
+        <div class="settings-content">
+            <p>Язык: русский (только)</p>
+            <label><input type="checkbox" id="hdIcons"> HD иконки (заглушка)</label>
+        </div>
+        <div style="margin-top: 20px;">
+            <button onclick="backToMainMenu()">↩️ Назад</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== ПАНЕЛЬ ИНСТРУМЕНТОВ ========== -->
+<div class="toolbar">
+    <button onclick="openLibrary('items')">📚 Предметы</button>
+    <button onclick="openLibrary('mutants')">👾 Мутанты</button>
+    <button onclick="openLibrary('anomalies')">⚡ Аномалии</button>
+    <button onclick="openLibrary('npcs')">👤 NPC</button>
+    <button onclick="openLibrary('factions')">🏴 Группировки</button>
+    <button onclick="openPDA()">📟 КПК</button>
+    <button onclick="openLibrary('locations')">📌 Локации</button>
+    <button onclick="exportData()">💾 Экспорт игры</button>
+    <button onclick="exportTemplates()">💾 Экспорт шаблонов</button>
+    <button onclick="document.getElementById('templateImport').click()">📂 Импорт шаблонов</button>
+    <input type="file" id="templateImport" accept=".json,application/json" style="display:none;" onchange="importTemplates(event)">
+    <button onclick="document.getElementById('fileImport').click()">📂 Импорт игры</button>
+    <input type="file" id="fileImport" accept=".json,application/json" onchange="importData(event)">
+</div>
+
+<!-- ========== ПАНЕЛЬ ПЕРСОНАЖА ========== -->
+<div id="character-bar">
+    <img id="charImg" src="https://i.imgur.com/4LGAZ8t.png">
+    <div class="character-info">
+        <input id="charName" placeholder="Имя" value="Сталкер">
+        <div>Группировка: <span id="charGroupDisplay">Одиночка</span></div>
+        <div>Репутация: <span id="charReputation">0</span></div>
+        <div>Ранг: <span id="charRank">Новичок</span></div>
+        <input id="charMoney" type="number" placeholder="Деньги (RU)" value="13654" disabled>
+        <div>Время: <span id="gameTimeDisplay">1-й день, 8:00 утра</span></div>
+        <input type="file" id="charUpload" accept="image/*">
+    </div>
+    <div>
+        <div>Общий вес</div>
+        <div id="weight-bar"><div id="weight-fill"></div></div>
+        <div id="weight-text">0.00 / 25.0 кг</div>
+    </div>
+</div>
+
+<!-- ========== ОСНОВНОЙ КОНТЕЙНЕР ========== -->
+<div class="container">
+    <!-- Экипировка (новая схема) -->
+    <div class="equip-grid">
+        <!-- Фонарь (2x1) -->
+        <div class="slot" id="flashlightSlot" style="grid-area: 1 / 1 / 2 / 3;">фонарь</div>
+        <!-- Шлем (2x2) -->
+        <div class="slot" id="helmetSlot" style="grid-area: 1 / 3 / 3 / 5;">шлем</div>
+        <!-- ПНВ (1x1) -->
+        <div class="slot" id="pnvSlot" style="grid-area: 1 / 5 / 2 / 6;">пнв</div>
+        <!-- Броня (2x3) – под шлемом -->
+        <div class="slot" id="armorSlot" style="grid-area: 3 / 3 / 6 / 5;">броня</div>
+        <!-- Пистолет (2x1) -->
+        <div class="slot" id="pistolSlot" style="grid-area: 6 / 1 / 7 / 3;">пистолет</div>
+        <!-- Рюкзак (2x2) -->
+        <div class="slot" id="backpackSlot" style="grid-area: 6 / 3 / 8 / 5;">рюкзак</div>
+        <!-- КПК (2x1) -->
+        <div class="slot" id="pdaSlot" style="grid-area: 6 / 5 / 7 / 7;">кпк</div>
+        <!-- Нож (2x1) -->
+        <div class="slot" id="knifeSlot" style="grid-area: 8 / 1 / 9 / 3;">нож</div>
+        <!-- Детектор (2x1) -->
+        <div class="slot" id="detectorSlot" style="grid-area: 8 / 3 / 9 / 5;">детектор</div>
+        <!-- Оружие 1 (7x2) -->
+        <div class="slot" id="weapon1Slot" style="grid-area: 9 / 1 / 11 / 8;">оружие1</div>
+        <!-- Оружие 2 (7x2) -->
+        <div class="slot" id="weapon2Slot" style="grid-area: 11 / 1 / 13 / 8;">оружие2</div>
+        <!-- Артефакты (пять слотов 1x1) -->
+        <div class="slot" id="artefact1Slot" style="grid-area: 13 / 1 / 14 / 2;">арт1</div>
+        <div class="slot" id="artefact2Slot" style="grid-area: 13 / 2 / 14 / 3;">арт2</div>
+        <div class="slot" id="artefact3Slot" style="grid-area: 13 / 3 / 14 / 4;">арт3</div>
+        <div class="slot" id="artefact4Slot" style="grid-area: 13 / 4 / 14 / 5;">арт4</div>
+        <div class="slot" id="artefact5Slot" style="grid-area: 13 / 5 / 14 / 6;">арт5</div>
+    </div>
+
+    <!-- Инвентарь 10x10 -->
+    <div class="inventory" id="inventory"></div>
+
+    <!-- Панель характеристик -->
+    <div class="stats-panel">
+        <h3>Характеристики</h3>
+        <div class="stat-row"><span class="stat-label">Здоровье</span><div class="stat-bar"><div class="stat-fill" id="healthFill" style="width:100%"></div></div><span class="stat-value" id="healthValue">100%</span></div>
+        <div class="stat-row"><span class="stat-label">Выносливость</span><div class="stat-bar"><div class="stat-fill" id="staminaFill" style="width:100%"></div></div><span class="stat-value" id="staminaValue">100%</span></div>
+        <div class="stat-row"><span class="stat-label">Насыщение</span><div class="stat-bar"><div class="stat-fill" id="satietyFill" style="width:100%"></div></div><span class="stat-value" id="satietyValue">100%</span></div>
+        <div class="stat-row"><span class="stat-label">Радиация</span><div class="stat-bar"><div class="stat-fill" id="radFill" style="width:0%"></div></div><span class="stat-value" id="radValue">0%</span></div>
+        <div class="stat-row"><span class="stat-label">Кровотечение</span><div class="stat-bar"><div class="stat-fill" id="bleedingFill" style="width:0%; background:#bf5f5f;"></div></div><span class="stat-value" id="bleedingValue">0%</span></div>
+        <div class="stat-row"><span class="stat-label">Пси-здоровье</span><div class="stat-bar"><div class="stat-fill" id="psiHealthFill" style="width:100%"></div></div><span class="stat-value" id="psiHealthValue">100%</span></div>
+        <div class="stat-row"><span class="stat-label">Состояние брони</span><div class="stat-bar"><div class="stat-fill" id="armorCondFill" style="width:0%"></div></div><span class="stat-value" id="armorCondValue">0%</span></div>
+        <hr>
+        <div class="protection-row"><span>Термозащита</span><span id="statBurn">0</span></div>
+        <div class="protection-row"><span>Электрозащита</span><span id="statShock">0</span></div>
+        <div class="protection-row"><span>Химзащита</span><span id="statChem">0</span></div>
+        <div class="protection-row"><span>Радиозащита</span><span id="statRad">0</span></div>
+        <div class="protection-row"><span>Пси-защита</span><span id="statPsy">0</span></div>
+        <div class="protection-row"><span>Крепкость</span><span id="statBullet">0</span></div>
+        <div class="protection-row"><span>Гашение удара</span><span id="statStrike">0</span></div>
+    </div>
+
+    <!-- Панель игры -->
+    <div class="game-panel">
+        <div id="location-background"></div>
+        <div class="game-log" id="gameLog"><p>Добро пожаловать в Зону!</p></div>
+        <div class="game-controls" id="gameControls">
+            <button onclick="lookAround()">Осмотреться</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== НИЖНИЕ КНОПКИ ========== -->
+<div class="bottom-buttons">
+    <button onclick="openUniversalEditor('items')">➕ Создать предмет</button>
+    <button onclick="openLibrary('items')">📚 Библиотека</button>
+</div>
+
+<!-- ========== ВСПЛЫВАЮЩИЕ ОКНА ========== -->
+<div class="tooltip" id="tooltip"></div>
+<div class="context-menu" id="contextMenu"></div>
+
+<!-- Окно информации о мутанте -->
+<div class="mutant-info" id="mutantInfoWindow">
+    <h2 id="mutantInfoName">Мутант</h2>
+    <img id="mutantInfoImage" src="" alt="mutant">
+    <div class="health-bar"><div class="health-fill" id="mutantInfoHealthBar" style="width:0%"></div></div>
+    <p><strong>Здоровье:</strong> <span id="mutantInfoHealth">0</span> / <span id="mutantInfoMaxHealth">0</span></p>
+    <p><strong>Урон:</strong> <span id="mutantInfoDamage">0</span></p>
+    <p><strong>Кровотечение:</strong> <span id="mutantInfoBleeding">0</span></p>
+    <p><strong>Радиация:</strong> <span id="mutantInfoRadiation">0</span></p>
+    <p><strong>Пси-урон:</strong> <span id="mutantInfoPsi">0</span></p>
+    <button onclick="closeMutantInfo()">Закрыть</button>
+</div>
+
+<!-- Окно информации об аномалии -->
+<div class="anomaly-info" id="anomalyInfoWindow">
+    <h2 id="anomalyInfoName">Аномалия</h2>
+    <img id="anomalyInfoImage" src="" alt="anomaly">
+    <p id="anomalyInfoDesc"></p>
+    <p id="anomalyInfoType"></p>
+    <p><strong>Урон:</strong> <span id="anomalyInfoDamage"></span></p>
+    <p><strong>Радиус:</strong> <span id="anomalyInfoRadius"></span> м</p>
+    <p>Возможные артефакты: <span id="anomalyInfoArtifacts"></span></p>
+    <div style="display:flex; gap:10px; justify-content:center;">
+        <button onclick="anomalyAction('search')">🔍 Искать артефакт</button>
+        <button onclick="anomalyAction('avoid')">🚶 Обойти</button>
+        <button onclick="anomalyAction('leave')">↩️ Уйти</button>
+    </div>
+</div>
+
+<!-- Окно КПК -->
+<div class="pda-window" id="pdaWindow">
+    <h2>📟 КПК</h2>
+    <div style="display:flex; gap:20px;">
+        <div style="flex:1;"><h3>Локации</h3><div id="pdaLocationList" style="max-height:300px; overflow-y:auto;"></div></div>
+        <div style="flex:1;"><h3>Группировки</h3><div id="pdaFactionList"></div></div>
+    </div>
+    <button onclick="closePDA()">Закрыть</button>
+</div>
+
+<!-- Окно диалога NPC -->
+<div class="npc-dialog" id="npcDialogWindow">
+    <h2 id="npcDialogName">Торговец</h2>
+    <img id="npcDialogImage" src="" alt="npc" style="max-width:100px; max-height:100px;">
+    <div id="npcDialogQuestionArea"></div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+        <button id="npcTradeButton" onclick="openTradeWindow()" style="display:none;">💰 Торговать</button>
+        <button id="npcRepairButton" onclick="openRepairWindow()" style="display:none;">🔧 Ремонт</button>
+        <button id="npcJoinButton" onclick="askNpcToJoin()" style="display:none;">➕ Пригласить</button>
+        <button onclick="closeNpcDialog()">❌ Закрыть</button>
+    </div>
+</div>
+
+<!-- Окно ремонта -->
+<div class="repair-window" id="repairWindow" style="display: none; width: 400px;">
+    <h3>Ремонт у <span id="repairNpcName"></span></h3>
+    <p>Выберите предмет для ремонта:</p>
+    <div id="repairItemList" class="repair-list"></div>
+    <button onclick="closeRepairWindow()">Закрыть</button>
+</div>
+
+<!-- Окно торговли (табличное представление) -->
+<div class="trade-window" id="tradeWindow" style="width:800px; max-width:90vw;">
+    <h2>Торговля с <span id="tradeNpcName"></span></h2>
+    <div class="trade-panel">
+        <div>
+            <h4>Ваш инвентарь</h4>
+            <div class="trade-table">
+                <table>
+                    <thead><tr><th>Предмет</th><th>Цена</th><th>Состояние</th><th></th></tr></thead>
+                    <tbody id="playerInventoryTrade"></tbody>
+                </table>
+            </div>
+            <h4>На продажу</h4>
+            <div class="trade-table">
+                <table>
+                    <thead><tr><th>Предмет</th><th>Цена</th><th>Состояние</th><th></th></tr></thead>
+                    <tbody id="playerSellSlots"></tbody>
+                </table>
+            </div>
+        </div>
+        <div>
+            <h4>Товары NPC</h4>
+            <div class="trade-table">
+                <table>
+                    <thead><tr><th>Предмет</th><th>Цена</th><th>Состояние</th><th></th></tr></thead>
+                    <tbody id="npcInventoryTrade"></tbody>
+                </table>
+            </div>
+            <h4>К покупке</h4>
+            <div class="trade-table">
+                <table>
+                    <thead><tr><th>Предмет</th><th>Цена</th><th>Состояние</th><th></th></tr></thead>
+                    <tbody id="playerBuySlots"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div style="display:flex; gap:20px; align-items:center; margin-top:10px;">
+        <span>Ваши деньги: <span id="playerMoneyTrade">0</span> RU</span>
+        <button onclick="performTrade()">💱 Совершить обмен</button>
+        <button onclick="closeTradeWindow()">Закрыть</button>
+        <label><input type="checkbox" id="barterModeCheckbox"> Режим бартера</label>
+    </div>
+</div>
+
+<!-- ========== УНИВЕРСАЛЬНЫЙ РЕДАКТОР ========== -->
+<div class="editor" id="universalEditor">
+    <h3 id="editorTitle">Редактор</h3>
+    <div id="editorFields"></div>
+    <div style="display: flex; gap: 10px; margin-top: 15px;">
+        <button onclick="saveUniversalEditor()">Сохранить</button>
+        <button onclick="closeUniversalEditor()">Отмена</button>
+    </div>
+</div>
+
+<!-- Библиотеки -->
+<div class="library-overlay" id="libraryOverlay">
+    <div class="library-window">
+        <h3 id="libraryTitle">Библиотека</h3>
+        <div class="library-tabs" id="libraryTabs"></div>
+        <div id="libraryList"></div>
+        <div style="display: flex; gap: 10px; margin-top: 15px; justify-content: space-between;">
+            <button onclick="createNewLibraryItem()">➕ Создать</button>
+            <button onclick="closeLibrary()">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<!-- Редактор мутанта (с добычей) – уже есть в универсальном, но оставим для совместимости -->
+<div class="mutant-editor" id="mutantEditor" style="display:none;"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

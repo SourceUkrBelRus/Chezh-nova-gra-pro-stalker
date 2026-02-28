@@ -1,0 +1,587 @@
+/* ========== ОСНОВНЫЕ СТИЛИ ========== */
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+body {
+    background: #0f0f0f;
+    color: #ccc;
+    font-family: 'Courier New', monospace;
+    margin: 0;
+    padding: 20px;
+    touch-action: pan-y;
+}
+#character-bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #1a1a1a;
+    border: 2px solid #3a5a3a;
+    padding: 10px 20px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+.character-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.character-info input {
+    background: #2a2a2a;
+    border: 1px solid #3a5a3a;
+    color: white;
+    padding: 5px;
+    width: 150px;
+}
+.character-info input:disabled {
+    opacity: 0.7;
+    background: #333;
+}
+.character-info img {
+    width: 100px;
+    height: 67px;
+    border: 2px solid #3a5a3a;
+    object-fit: cover;
+    background: #2a2a2a;
+}
+#weight-bar {
+    width: 200px;
+    background: #2a2a2a;
+    height: 10px;
+    border: 1px solid #3a5a3a;
+}
+#weight-fill {
+    height: 100%;
+    width: 0%;
+    background: #5a9a5a;
+}
+.container {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+.equip-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 50px);
+    grid-auto-rows: 50px;
+    gap: 2px;
+    background: #1a1a1a;
+    border: 2px solid #3a5a3a;
+    padding: 5px;
+}
+.slot {
+    background: #2a2a2a;
+    border: 2px dashed #5a7a5a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    font-weight: bold;
+    color: #9a9a6a;
+    text-transform: uppercase;
+    padding: 2px;
+}
+.inventory {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(10, 50px);
+    grid-template-rows: repeat(10, 50px);
+    gap: 0;
+    background: #1a1a1a;
+    border: 2px solid #444;
+}
+.cell {
+    width: 50px;
+    height: 50px;
+    border: 1px solid #222;
+}
+.item {
+    position: absolute;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border: 1px solid #555;
+    cursor: grab;
+    touch-action: none;
+}
+.item:hover { border-color: #888; }
+.tooltip {
+    position: fixed;
+    background: #000;
+    border: 1px solid #555;
+    padding: 10px;
+    max-width: 250px;
+    display: none;
+    z-index: 1000;
+    pointer-events: none;
+}
+.stats-panel {
+    background: #1a1a1a;
+    border: 2px solid #3a5a3a;
+    padding: 15px;
+    width: 250px;
+    font-size: 12px;
+}
+.stats-panel h3 {
+    margin: 0 0 15px;
+    color: #9a9a6a;
+    text-align: center;
+}
+.stat-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.stat-label { width: 100px; text-transform: uppercase; }
+.stat-bar {
+    flex: 1;
+    height: 12px;
+    background: #2a2a2a;
+    border: 1px solid #5a7a5a;
+    margin: 0 8px;
+}
+.stat-fill {
+    height: 100%;
+    background: #5a9a5a;
+    width: 0%;
+}
+.stat-value { width: 40px; text-align: right; }
+.protection-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+.protection-label { text-transform: uppercase; }
+.game-panel {
+    background: #1a1a1a;
+    border: 2px solid #3a5a3a;
+    padding: 15px;
+    width: 400px;
+    position: relative;
+}
+.game-log {
+    background: rgba(0,0,0,0.7);
+    border: 1px solid #3a5a3a;
+    padding: 10px;
+    height: 300px;
+    overflow-y: auto;
+    font-size: 12px;
+    z-index: 2;
+    position: relative;
+}
+.game-log p {
+    margin: 5px 0;
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 3px;
+}
+.game-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+    z-index: 2;
+    position: relative;
+}
+.game-controls button {
+    flex: 1 0 auto;
+    background: #2a2a2a;
+    color: white;
+    border: 1px solid #555;
+    padding: 8px 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.game-controls button:hover { background: #3a5a3a; }
+#location-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 1;
+}
+/* ===== МОДАЛЬНЫЕ ОКНА ===== */
+.editor, .instance-editor, .mutant-info, .anomaly-info,
+.npc-dialog, .trade-window, .repair-window, .pda-window, .library-overlay {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #111;
+    border: 2px solid #444;
+    padding: 20px;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 2000;
+    max-height: 80vh;
+    overflow-y: auto;
+    color: white;
+}
+button {
+    background: #222;
+    color: white;
+    border: 1px solid #555;
+    padding: 8px 15px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+button:hover { background: #333; }
+input, textarea, select {
+    background: #2a2a2a;
+    color: white;
+    border: 1px solid #555;
+    padding: 5px;
+}
+.library-overlay {
+    background: rgba(0,0,0,0.8);
+}
+.library-window {
+    background: #111;
+    border: 2px solid #555;
+    padding: 20px;
+    width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+.library-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+.library-tab {
+    background: #2a2a2a;
+    border: 1px solid #555;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 12px;
+}
+.library-tab.active {
+    background: #5a7a5a;
+    border-color: #9a9a6a;
+}
+.library-item, .mutant-item, .anomaly-item, .npc-item, .faction-item {
+    border: 1px solid #444;
+    padding: 5px;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.library-item img, .mutant-item img, .anomaly-item img, .npc-item img, .faction-item img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    background: #222;
+}
+.toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+.toolbar button {
+    background: #2a2a2a;
+    border: 2px solid #3a5a3a;
+    color: #ccc;
+    padding: 6px 12px;
+    font-size: 13px;
+}
+.toolbar button:hover { background: #3a5a3a; }
+#fileImport, #templateImport {
+    display: none;
+}
+.bottom-buttons {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    display: flex;
+    gap: 10px;
+}
+.context-menu {
+    position: fixed;
+    background: #111;
+    border: 1px solid #555;
+    display: none;
+    z-index: 3000;
+}
+.context-menu div {
+    padding: 8px 20px;
+    cursor: pointer;
+}
+.context-menu div:hover { background: #333; }
+.mutant-info img, .anomaly-info img {
+    max-width: 200px;
+    max-height: 200px;
+    object-fit: contain;
+    margin: 10px auto;
+}
+.health-bar {
+    width: 100%;
+    height: 20px;
+    background: #2a2a2a;
+    border: 1px solid #5a7a5a;
+    margin: 5px 0;
+}
+.health-fill {
+    height: 100%;
+    background: #bf5f5f;
+    width: 0%;
+}
+.chance-input {
+    width: 60px;
+    margin-left: 10px;
+}
+.item-chance-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+.category-collapse {
+    margin: 10px 0 5px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #2a2a2a;
+    padding: 5px;
+}
+.category-items {
+    margin-left: 20px;
+    display: none;
+}
+.category-items.visible {
+    display: block;
+}
+.trade-panel {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+.trade-panel > div {
+    flex: 1;
+    background: #1a1a1a;
+    border: 1px solid #555;
+    padding: 10px;
+}
+.trade-table {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px dashed #777;
+    margin: 5px 0;
+}
+.trade-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.trade-table th {
+    background: #2a2a2a;
+    padding: 5px;
+    text-align: left;
+    position: sticky;
+    top: 0;
+}
+.trade-table td {
+    padding: 3px 5px;
+    border-bottom: 1px solid #333;
+}
+.trade-table button {
+    padding: 3px 6px;
+    font-size: 11px;
+}
+.repair-list {
+    max-height: 300px;
+    overflow-y: auto;
+    margin: 10px 0;
+}
+.repair-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #444;
+    padding: 5px;
+    margin-bottom: 5px;
+}
+.repair-item button {
+    background: #bf5f5f;
+}
+.repair-item button:hover { background: #ff5f5f; }
+.trade-slot-item {
+    background: #2a2a2a;
+    border: 1px solid #888;
+    padding: 3px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.trade-slot-item span {
+    cursor: pointer;
+}
+#pdaLocationList button {
+    display: block;
+    width: 100%;
+    margin: 2px 0;
+}
+.dialog-question {
+    background: #2a2a2a;
+    border: 1px solid #555;
+    padding: 5px;
+    margin: 5px 0;
+    cursor: pointer;
+    width: 100%;
+}
+.dialog-question:hover {
+    background: #3a5a3a;
+}
+/* Поля редактора */
+.editor-field {
+    margin-bottom: 10px;
+}
+.editor-field label {
+    display: block;
+    margin-bottom: 3px;
+    color: #9a9a6a;
+    font-size: 12px;
+}
+.editor-field input, .editor-field textarea, .editor-field select {
+    width: 100%;
+}
+/* Специальный стиль для редактора отношений */
+.faction-relations-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #444;
+    padding: 10px;
+}
+.faction-relations-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #333;
+    padding-bottom: 5px;
+}
+.faction-relations-row span {
+    width: 150px;
+}
+.faction-relations-row input {
+    width: 80px;
+    text-align: center;
+}
+.faction-relations-row button {
+    padding: 3px 8px;
+    font-size: 12px;
+    background: #2a2a2a;
+}
+.faction-relations-row button.active {
+    background: #5a7a5a;
+    border-color: #9a9a6a;
+}
+
+/* ========== ГЛАВНОЕ МЕНЮ ========== */
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+.menu-window {
+    background: #111;
+    border: 2px solid #3a5a3a;
+    padding: 30px;
+    min-width: 400px;
+    text-align: center;
+    color: #ccc;
+}
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 30px;
+}
+.menu-buttons button {
+    background: #2a2a2a;
+    border: 2px solid #3a5a3a;
+    color: white;
+    padding: 12px;
+    font-size: 18px;
+    cursor: pointer;
+}
+.menu-buttons button:hover {
+    background: #3a5a3a;
+}
+.character-creation {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    text-align: left;
+    margin: 20px 0;
+}
+.character-creation label {
+    color: #9a9a6a;
+}
+.character-creation input, .character-creation select {
+    background: #2a2a2a;
+    border: 1px solid #555;
+    color: white;
+    padding: 8px;
+}
+.save-slots {
+    max-height: 300px;
+    overflow-y: auto;
+    margin: 20px 0;
+}
+.save-slot {
+    background: #2a2a2a;
+    border: 1px solid #555;
+    padding: 10px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.save-slot:hover {
+    background: #3a5a3a;
+}
+.save-slot button {
+    background: #bf5f5f;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+.save-slot button:hover {
+    background: #ff5f5f;
+}
+/* Редактор отношений */
+.faction-relations-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.faction-relations-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.faction-relations-row span {
+    width: 120px;
+}
+.faction-relations-row input {
+    width: 80px;
+}
